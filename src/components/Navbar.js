@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { BsBell, BsSearch, BsChevronDown } from 'react-icons/bs';
-import { useAuth } from '../hooks/useAuth';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '../hooks/useAuth';
+import axios from 'axios';
 
 const Navbar = () => {
     const [showBackground, setShowBackground] = useState(false);
@@ -30,6 +31,11 @@ const Navbar = () => {
         if (searchQuery) {
             router.push(`/search?q=${searchQuery}`);
         }
+    }
+
+    const handleSignOut = async () => {
+        await axios.post('/api/auth/logout');
+        router.push('/login');
     }
 
     return (
@@ -72,12 +78,12 @@ const Navbar = () => {
 
                     <div className="flex flex-row items-center gap-2 cursor-pointer relative group">
                         <div className="w-6 h-6 lg:w-10 lg:h-10 rounded-md overflow-hidden">
-                            <img src="/images/default-slate.png" alt="Profile" />
+                            <img src={user?.image || "/images/default-slate.png"} alt="Profile" />
                         </div>
                         <BsChevronDown className={`text-white transition ${showBackground ? 'rotate-180' : 'rotate-0'}`} />
 
                         <div className="bg-black/90 absolute top-full right-0 w-32 mt-2 p-2 rounded shadow-xl invisible group-hover:visible border border-gray-800">
-                            <div className="text-white text-sm hover:underline cursor-pointer">
+                            <div className="text-white text-sm hover:underline cursor-pointer" onClick={handleSignOut}>
                                 Sign out
                             </div>
                         </div>

@@ -1,22 +1,23 @@
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../lib/firebase';
+import axios from 'axios';
 
 export function useAuth() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setUser(user);
-            } else {
+        const checkUser = async () => {
+            try {
+                const { data } = await axios.get('/api/auth/me');
+                setUser(data);
+            } catch (error) {
                 setUser(null);
+            } finally {
+                setLoading(false);
             }
-            setLoading(false);
-        });
+        };
 
-        return () => unsubscribe();
+        checkUser();
     }, []);
 
     return { user, loading };

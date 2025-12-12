@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../../lib/firebase';
+import axios from 'axios';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
@@ -18,21 +17,27 @@ export default function LoginPage() {
 
     const login = async () => {
         try {
-            await signInWithEmailAndPassword(auth, email, password);
+            await axios.post('/api/auth/login', {
+                email,
+                password
+            });
             router.push('/');
         } catch (error) {
             console.error(error);
-            setError(error.message);
+            setError(error.response?.data?.error || 'Something went wrong');
         }
     }
 
     const register = async () => {
         try {
-            await createUserWithEmailAndPassword(auth, email, password);
-            login(); // Auto login after register
+            await axios.post('/api/auth/register', {
+                email,
+                password
+            });
+            login();
         } catch (error) {
             console.error(error);
-            setError(error.message);
+            setError(error.response?.data?.error || 'Something went wrong');
         }
     }
 
